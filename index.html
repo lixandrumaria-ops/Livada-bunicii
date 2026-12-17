@@ -458,7 +458,7 @@ function makeLevel(n,noPrev){
 }
 
 /* ---------- stare joc ---------- */
-let L,mask,grid,crate,weed,chain,goals,moves,busy=false,mode=null,sel=null,pid=0,lastAct=0,hint=null,shake=0,ended=false;
+let hintT=0,L,mask,grid,crate,weed,chain,goals,moves,busy=false,mode=null,sel=null,pid=0,lastAct=0,hint=null,shake=0,ended=false;
 let dying=[],parts=[],beams=[],rings=[],bolts=[],settleQ=[];
 const cv=$('cv'),cx=cv.getContext('2d');
 let S=40,PAD=6,DPR=1,SP=null;
@@ -507,13 +507,21 @@ function findMove(){
   for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!movable(r2,c2))continue;if(grid[r2][c2].sp)return[[r2,c2]];
    rawSwap([r,c],[r2,c2]);const ok=matchAt(r,c)||matchAt(r2,c2);rawSwap([r,c],[r2,c2]);if(ok)return[[r,c],[r2,c2]]}}
  return null}
-function shuffle(){
+function allMoves(){const out=[],sp=[];
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(!movable(r,c))continue;if(grid[r][c].sp){sp.push([[r,c]]);continue}
+  for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(!movable(r2,c2)||grid[r2][c2].sp)continue;
+   rawSwap([r,c],[r2,c2]);const ok=matchAt(r,c)||matchAt(r2,c2);rawSwap([r,c],[r2,c2]);if(ok)out.push([[r,c],[r2,c2]])}}
+ return out.length?out:sp}
+function pickHint(){const m=allMoves();return m.length?m[Math.random()*m.length|0]:null}
+function shuffle(anim){
  const cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(movable(r,c)&&!grid[r][c].sp)cells.push([r,c]);
- for(let tries=0;tries<200;tries++){
-  const ts=tries<100?cells.map(([r,c])=>grid[r][c].t):cells.map(randC);
-  for(let i=ts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ts[i],ts[j]]=[ts[j],ts[i]]}
-  cells.forEach(([r,c],i)=>{grid[r][c].t=ts[i];grid[r][c].pop=1});
-  if(!findMatches().length&&findMove())return}
+ const ps=cells.map(([r,c])=>grid[r][c]),t0=ps.map(p=>p.t);
+ for(let tries=0;tries<300;tries++){
+  const a=ps.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+  if(tries>=150)a.forEach(p=>p.t=randC());
+  cells.forEach(([r,c],i)=>put(r,c,a[i]));
+  if(!findMatches().length&&findMove())break}
+ if(!anim)ps.forEach(p=>{p.x=p.c;p.y=p.r});else ps.forEach(p=>p.pop=.6)
 }
 function gravity(){
  const sc=Array(COLS).fill(0);let moved=true,guard=0;
@@ -629,7 +637,7 @@ async function after(){
  upd();
  if(goals.every(g=>!g.left)){await win();return}
  if(moves<=0){ended=true;busy=false;setTimeout(()=>show('mLose'),500);return}
- if(!findMove()){toast('Amestecăm!');await wait(700);shuffle();await wait(300)}
+ if(!findMove()){busy=true;toast('Nu mai sunt mutări – amestecăm!');sfx.swap&&sfx.swap();await wait(900);shuffle(1);await settle();await wait(150)}
  busy=false;lastAct=performance.now();
 }
 async function win(){
@@ -660,7 +668,7 @@ function draw(dt,t){
   if(d>.001){moving=true;if(RM){p.x=c;p.y=r;continue}p.v=Math.min(p.v+dt*60,18);const s=p.v*dt;if(s>=d){if(p.v>6&&Math.abs(dy)>=Math.abs(dx))p.land=1;p.x=c;p.y=r;p.v=0}else{p.x+=dx/d*s;p.y+=dy/d*s}}
   if(p.pop>0)p.pop=Math.max(0,p.pop-dt*3);if(p.land>0)p.land=Math.max(0,p.land-dt*3.5)}
  if(!moving&&settleQ.length){const q=settleQ;settleQ=[];q.forEach(f=>f())}
- if(!busy&&!ended&&!hint&&now()-lastAct>5000)hint=findMove();
+ if(!busy&&!ended&&!mode&&!hint&&now()-lastAct>4000){hint=pickHint();hintT=0}if(hint)hintT=Math.min(1,hintT+dt*2.5);
  const W=cv.width/DPR,H=cv.height/DPR;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
  if(shake>0){shake-=dt;const m=S*.08*Math.max(0,shake)*4;cx.translate((Math.random()-.5)*m,(Math.random()-.5)*m)}
  // ramă + plăci
@@ -672,14 +680,18 @@ function draw(dt,t){
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(crate[r][c])cx.drawImage(SP.crate[Math.min(2,crate[r][c])],PAD+c*S,PAD+r*S,S,S);
  cx.save();cx.beginPath();cx.rect(0,PAD-2,W,H);cx.clip();
  const hk=hint?hint.map(([r,c])=>r*COLS+c):[];
+ if(hint){const g=.55+Math.sin(t*6)*.25;cx.fillStyle=`rgba(255,236,120,${g*hintT*.75})`;for(const[r,c]of hint){rr(cx,PAD+c*S+1,PAD+r*S+1,S-2,S-2,S*.22);cx.fill()}
+  cx.strokeStyle=`rgba(255,255,255,${hintT})`;cx.lineWidth=3;for(const[r,c]of hint){rr(cx,PAD+c*S+2,PAD+r*S+2,S-4,S-4,S*.2);cx.stroke()}}
+ const nud=hint&&hint.length===2?Math.max(0,Math.sin(t*7))*.14*hintT:0;
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=grid[r][c];if(!p)continue;
   let s=1-p.pop*.5+(p.pop>0?Math.sin(p.pop*Math.PI)*.4:0);
-  if(hk.includes(r*COLS+c))s*=1+Math.sin(t*8)*.08;
+  const hi=hk.indexOf(r*COLS+c);if(hi>=0)s*=1+Math.sin(t*8)*.06;
+  cx.globalAlpha=hint&&hi<0?1-.55*hintT:1;let ox=0,oy=0;if(hi>=0&&nud){const o=hint[1-hi];ox=(o[1]-c)*nud*S;oy=(o[0]-r)*nud*S}
   if(sel&&sel[0]===r&&sel[1]===c)s*=1.08+Math.sin(t*10)*.03;
   let sx=s,sy=s;if(p.v>4&&Math.abs(p.y-r)>.05){const k=Math.min(p.v/130,.12);sy*=1+k;sx*=1-k*.6}
   if(p.land>0){const q=Math.sin((1-p.land)*Math.PI*2.4)*p.land*.22;sy*=1-q;sx*=1+q*.8}
-  const zw=S*sx,zh=S*sy,x=PAD+(p.x+.5)*S-zw/2,y=PAD+(p.y+.5)*S+S*s/2-zh;cx.drawImage(spr(p),x,y,zw,zh)}
- cx.restore();
+  const zw=S*sx,zh=S*sy,x=PAD+(p.x+.5)*S-zw/2+ox,y=PAD+(p.y+.5)*S+S*s/2-zh+oy;cx.drawImage(spr(p),x,y,zw,zh)}
+ cx.globalAlpha=1;cx.restore();
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(chain[r][c])cx.drawImage(SP.chain,PAD+c*S,PAD+r*S,S,S);
  dying=dying.filter(d=>(d.l-=dt*4)>0);
  for(const d of dying){const k=1-d.l,sc=k<.3?1+k*.8:1.24*d.l/.7,s=S*sc,X=PAD+(d.x+.5)*S,Y=PAD+(d.y+.5)*S;cx.globalAlpha=Math.min(1,d.l*1.6);cx.drawImage(spr(d.p),X-s/2,Y-s/2,s,s);
@@ -702,7 +714,7 @@ requestAnimationFrame(frame);
 /* ---------- control ---------- */
 let down=null;
 function cellAt(e){const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left-PAD)/S),r=Math.floor((e.clientY-b.top-PAD)/S);return inb(r,c)&&mask[r][c]?[r,c]:null}
-cv.addEventListener('pointerdown',e=>{au();if(busy||ended)return;const cell=cellAt(e);if(!cell)return;down={cell,x:e.clientX,y:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{au();if(busy||ended)return;hint=null;lastAct=now();const cell=cellAt(e);if(!cell)return;down={cell,x:e.clientX,y:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!down||down.m||mode==='hammer'||mode==='rake')return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)<S*.35)return;down.m=1;
  const[r,c]=down.cell,t=Math.abs(dx)>Math.abs(dy)?[r,c+Math.sign(dx)]:[r+Math.sign(dy),c];if(inb(...t)&&mask[t[0]][t[1]])doSwap(down.cell,t)});
 cv.addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;if(d.m||busy||ended)return;tap(d.cell)});
