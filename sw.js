@@ -1,8 +1,8 @@
 // Livada Bunicii – service worker
 // Progresul jocului e în localStorage, NU în cache: schimbarea versiunii de aici nu îl atinge.
-const VER = 'livada-v5';
+const VER = 'livada-v6';
 const CORE = [
-  './', 'index.html', 'css/style.css?v=5', 'js/game.js?v=5',
+  './', 'index.html', 'css/style.css?v=6', 'js/game.js?v=6',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   // grafica Livezii (primăvară) – ~1 MB, ca jocul să meargă și fără internet
   'assets/livada/primavara/fundal.webp',
