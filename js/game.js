@@ -676,22 +676,36 @@ function scene(){if(useArt())return sceneArt();const d=id=>SV.done.includes(id),
 const ART='assets/livada/primavara/',ART_TH=['primavara','martisor','paste'];
 const AR={nori:.1677,buruiana_1:.7826,buruiana_2:.7899,buruiana_3:.7536,fantana:1.208,banca:.52,flori_hortensii:.9074,flori_lavanda:.8667,flori_margarete:.6852,cutie_postala:2.3636,straturi_legume:.5481,iaz:.4882,rata:.7429,stup:1.2391,felinar:1.4,sperietoare:1.2406,foisor:.8519,casa_renovata:.7056,casa_veche:.7056,gard_nou:.3343,gard_rupt:.3343,bunica:1.9615,caine:.7029,pisica:1.5435,mar:.9171,leagan:1.3333};
 const ART_FILES=['fundal','nori','buruiana_1','buruiana_2','buruiana_3','gard_rupt','gard_nou','casa_veche','casa_renovata','fantana','banca','flori_hortensii','flori_lavanda','flori_margarete','cutie_postala','mar','leagan','straturi_legume','iaz','rata','stup','pisica','pisica_clipit','felinar','sperietoare','foisor','bunica','bunica_clipit','bunica_bucurie','caine','caine_clipit','prim_plan'];
-let artOK=null;
-(function(){let left=ART_FILES.length,bad=false;for(const f of ART_FILES){const i=new Image();i.onload=i.onerror=e=>{if(e.type==='error')bad=true;if(--left)return;artOK=!bad;if(artOK&&!$('home').hidden&&useArt())renderHome()};i.src=ART+f+'.webp'}})();
+/* iarnă + Crăciun: aceleași poziții ca primăvara; WP = marginile în plus ale imaginii de iarnă (stânga, dreapta, jos; × lățimea) */
+const ARTW='assets/livada/iarna/',ARTC='assets/livada/craciun/';
+const WAR={prim_plan:0.3555,buruiana_1:0.7826,buruiana_2:0.7899,buruiana_3:0.7754,fantana:1.2191,banca:0.5236,cutie_postala:2.2128,straturi_legume:0.5513,iaz:0.4854,stup:1.2536,sperietoare:1.2394,foisor:0.8478,mar:0.9218,leagan:1.3245,casa_renovata:0.7056,casa_veche:0.7056,casa_craciun:0.7056,gard_nou:0.3324,gard_rupt:0.3324,bunica:1.943,bunica_clipit:1.943,bunica_bucurie:1.943,flori_ilice:0.9143,flori_erica:0.8609,flori_spanz:0.7,brad_craciun:1.3771};
+const WP={buruiana_3:[0.0, 0.0, 0.0204],fantana:[0.0, 0.0048, 0.0],cutie_postala:[0.0383, 0.0303, 0.0],iaz:[0.0, 0.0046, 0.0],stup:[0.0, 0.001, 0.0],sperietoare:[0.0, 0.0046, 0.0],foisor:[0.0, 0.003, 0.0],mar:[0.0, 0.0039, 0.0],leagan:[0.008, 0.0, 0.0011],gard_nou:[0.0038, 0.0024, 0.0005],gard_rupt:[0.0038, 0.0024, 0.0005],bunica:[0.0, 0.009, 0.0],bunica_clipit:[0.0, 0.009, 0.0],bunica_bucurie:[0.0, 0.009, 0.0]};
+const W_FILES=['fundal','buruiana_1','buruiana_2','buruiana_3','gard_rupt','gard_nou','casa_veche','casa_renovata','fantana','banca','flori_ilice','flori_erica','flori_spanz','cutie_postala','mar','leagan','straturi_legume','iaz','stup','sperietoare','foisor','bunica','bunica_clipit','bunica_bucurie','prim_plan'];
+const C_FILES=['casa_craciun','brad_craciun'];
+const W_REUSE=['nori','felinar','rata','pisica','pisica_clipit','caine','caine_clipit'];
+let AS='p';// setul de imagini al scenei curente: p = primăvară, w = iarnă, c = Crăciun
+const artSet=k=>ART_TH.includes(k)?'p':k==='iarna'?'w':k==='craciun'?'c':null;
+const artSrc=f=>AS==='p'?ART+f+'.webp':C_FILES.includes(f)?ARTC+f+'.webp':W_FILES.includes(f)?ARTW+f+'.webp':ART+f+'.webp';
+const arF=f=>(AS!=='p'&&WAR[f])||AR[f];
+const artSt={};
+function artLoad(set){if(artSt[set]!==undefined)return artSt[set]===true;artSt[set]=null;const was=AS;AS=set;
+ const fl=set==='p'?ART_FILES:[...W_FILES,...W_REUSE,...(set==='c'?C_FILES:[])],urls=fl.map(artSrc);AS=was;
+ let left=urls.length,bad=false;for(const u of urls){const i=new Image();i.onload=i.onerror=e=>{if(e.type==='error')bad=true;if(--left)return;artSt[set]=!bad;if(!bad&&!$('home').hidden&&useArt())renderHome()};i.src=u}return false}
+artLoad('p');
 const thKey=()=>{const k=SV.theme&&SV.theme!=='auto'?SV.theme:autoTheme();return TH[k]?k:'vara'};
-const useArt=()=>artOK===true&&SV.view===0&&ART_TH.includes(thKey());
+const useArt=()=>{if(SV.view!==0)return false;const set=artSet(thKey());return!!set&&artLoad(set)};
 // imagine ancorată la mijlocul bazei (x,y = punctul de sprijin; w = lățimea în scenă)
-const im=(f,x,y,w,ar,extra='')=>{const h=w*(ar||AR[f]);return`<image href="${ART}${f}.webp" x="${(x-w/2).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}"${extra}/>`};
+const im=(f,x,y,w,ar,extra='')=>{const P=AS!=='p'&&WP[f];if(P){x+=(P[1]-P[0])*w/2;y+=P[2]*w;w=w*(1+P[0]+P[1])}const h=w*(ar||arF(f));return`<image href="${artSrc(f)}" x="${(x-w/2).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${extra}/>`};
 const shadow=(x,y,rx,o=.28)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${(rx*.22).toFixed(1)}" fill="#2a3a10" opacity="${o}" filter="url(#soft)"/>`;
 const VB='32 0 920 1536';
-function sceneArt(){const d=isDone;let s='';
- const skyStops=['#599df7','#4899f9','#3a93f8','#3292f8','#2e90fa','#2b8ff8','#268df7','#258df9','#258cf7','#268bf6','#218af8','#218af8','#1d8bf9','#1887f7','#1889f9','#1889fa','#1486f6'];
- s+=`<defs><filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient><linearGradient id="skyx" spreadMethod="reflect" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="0">${skyStops.map((c,i)=>`<stop offset="${(i/(skyStops.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="skyy" gradientUnits="userSpaceOnUse" x1="0" y1="-700" x2="0" y2="0"><stop offset="0" stop-color="#0b62d6" stop-opacity=".55"/><stop offset="1" stop-color="#0b62d6" stop-opacity="0"/></linearGradient></defs>`;
+function sceneArt(){const d=isDone;let s='';AS=artSet(thKey())||'p';const WI=AS!=='p',XM=AS==='c';
+ const skyStops=WI?['#5ea1fa', '#5ca3fc', '#59a3fd', '#57a2fc', '#58a3fc', '#55a1fd', '#56a3fd', '#58a3fc', '#5aa4fc', '#5ba3fd', '#5ba4fd', '#5aa3fd', '#59a3fc', '#58a2fc', '#59a3fd', '#58a2fc', '#5da5fb']:['#599df7','#4899f9','#3a93f8','#3292f8','#2e90fa','#2b8ff8','#268df7','#258df9','#258cf7','#268bf6','#218af8','#218af8','#1d8bf9','#1887f7','#1889f9','#1889fa','#1486f6'];
+ s+=`<defs><filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient><linearGradient id="skyx" spreadMethod="reflect" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="0">${skyStops.map((c,i)=>`<stop offset="${(i/(skyStops.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="skyy" gradientUnits="userSpaceOnUse" x1="0" y1="-700" x2="0" y2="0"><stop offset="0" stop-color="${WI?'#2c7ee6':'#0b62d6'}" stop-opacity=".55"/><stop offset="1" stop-color="${WI?'#2c7ee6':'#0b62d6'}" stop-opacity="0"/></linearGradient></defs>`;
  // cerul continuă natural deasupra imaginii (aceleași culori ca primul rând al fundalului)
  s+=`<rect x="-1024" y="-2400" width="3072" height="2402" fill="url(#skyx)"/><rect x="-1024" y="-2400" width="3072" height="2402" fill="url(#skyy)"/>`;
  // ecrane late (tabletă / orizontal): marginile fundalului prelungite și estompate
- s+=`<filter id="edgeblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="18"/></filter><g filter="url(#edgeblur)"><svg x="-1200" y="0" width="1212" height="1536" viewBox="0 0 30 1536" preserveAspectRatio="none"><image href="${ART}fundal.webp" width="1024" height="1536"/></svg><svg x="1012" y="0" width="1212" height="1536" viewBox="994 0 30 1536" preserveAspectRatio="none"><image href="${ART}fundal.webp" width="1024" height="1536"/></svg></g>`;
- s+=`<image href="${ART}fundal.webp" x="0" y="0" width="1024" height="1536"/>`;
+ s+=`<filter id="edgeblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="18"/></filter><g filter="url(#edgeblur)"><svg x="-1200" y="0" width="1212" height="1536" viewBox="0 0 30 1536" preserveAspectRatio="none"><image href="${artSrc('fundal')}" width="1024" height="1536"/></svg><svg x="1012" y="0" width="1212" height="1536" viewBox="994 0 30 1536" preserveAspectRatio="none"><image href="${artSrc('fundal')}" width="1024" height="1536"/></svg></g>`;
+ s+=`<image href="${artSrc('fundal')}" x="0" y="0" width="1024" height="1536"/>`;
  {const W=900,H=W*AR.nori,X=42,Y=140,cuts=[0,.201,.34,.657,.862,1],dy=[-34,22,-12,30,-46];
   s+=cuts.slice(0,-1).map((a,i)=>{const b=cuts[i+1],w=(b-a)*W;return`<g class="a-drift" style="animation-duration:${36+i*5}s;animation-delay:-${i*7}s"><svg x="${(X+a*W).toFixed(1)}" y="${Y+dy[i]}" width="${w.toFixed(1)}" height="${H.toFixed(1)}" viewBox="${(a*W).toFixed(1)} 0 ${w.toFixed(1)} ${H.toFixed(1)}" overflow="hidden"><image href="${ART}nori.webp" width="${W}" height="${H.toFixed(1)}"/></svg></g>`}).join('')}
  // sol: buruieni (înainte de T1)
@@ -699,21 +713,24 @@ function sceneArt(){const d=isDone;let s='';
  // gardul din spate (stânga + dreapta)
  const fence=d('fence')?'gard_nou':'gard_rupt';s+=`<g data-id="fence"${justBuilt==='fence'?' class="new"':''}>${im(fence,165,712,270)}${im(fence,872,712,270)}</g>`;
  // căsuța
- const P=d('paint');s+=`<g id="house"${justBuilt==='paint'?' class="new"':''}>${shadow(512,772,240,.25)}${im(P?'casa_renovata':'casa_veche',512,775,470)}${P?`<g transform="translate(624 452) scale(2.4)">${smoke(0,0)}</g>`:''}</g>`;
+ const P=d('paint');s+=`<g id="house"${justBuilt==='paint'?' class="new"':''}>${shadow(512,772,240,.25)}${im(P?(XM?'casa_craciun':'casa_renovata'):'casa_veche',512,775,470)}${P?`<g transform="translate(624 452) scale(2.4)">${smoke(0,0)}</g>`:''}</g>`;
  // lampioane: ghirlandă deasupra ușii, sub streașină
- if(d('lights')){const ax=322,ay=572,bx=702,by=572,cy=600,n=9;let L=`<path d="M${ax} ${ay}Q${(ax+bx)/2} ${cy} ${bx} ${by}" fill="none" stroke="#5a3a1a" stroke-width="2"/>`;
-  for(let i=1;i<=n;i++){const t=i/(n+1),x=(1-t)*(1-t)*ax+2*t*(1-t)*(ax+bx)/2+t*t*bx,y=(1-t)*(1-t)*ay+2*t*(1-t)*cy+t*t*by;
-   L+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cy="18" r="20" fill="url(#lglow)" class="a-glow" style="animation-delay:-${(i*.37).toFixed(2)}s"/><g class="a-lsw" style="animation-delay:-${(i*.5).toFixed(1)}s">${im('felinar',0,34,22)}</g></g>`}
+ if(d('lights')){const gar=(ax,bx,ay,cy,n,o)=>{let L=`<path d="M${ax} ${ay}Q${(ax+bx)/2} ${cy} ${bx} ${ay}" fill="none" stroke="#5a3a1a" stroke-width="2"/>`;
+   for(let i=1;i<=n;i++){const t=i/(n+1),x=(1-t)*(1-t)*ax+2*t*(1-t)*(ax+bx)/2+t*t*bx,y=(1-t)*(1-t)*ay+2*t*(1-t)*cy+t*t*ay,k=i+o;
+    L+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cy="18" r="20" fill="url(#lglow)" class="a-glow" style="animation-delay:-${(k*.37).toFixed(2)}s"/><g class="a-lsw" style="animation-delay:-${(k*.5).toFixed(1)}s">${im('felinar',0,34,22)}</g></g>`}return L};
+  // de Crăciun casa are instalația ei: lampioanele stau în două ghirlande scurte, deasupra ferestrelor, ușa rămâne liberă
+  const L=XM&&P?gar(318,442,572,592,3,0)+gar(588,712,572,592,3,3):gar(322,702,572,600,9,0);
   s+=B('lights',`<g>${L}</g>`)}
  // foișorul (spate dreapta)
  s+=B('gazebo',`<g>${shadow(818,878,140,.22)}${im('foisor',818,880,272)}</g>`);
  s+=B('hive',`<g>${shadow(908,953,34)}${im('stup',908,955,72)}${[0,1,2].map(i=>`<g transform="translate(908 898)"><g class="a-orbit" style="animation-duration:${3+i}s;animation-delay:-${i}s"><g transform="translate(${26+i*8} 0)"><ellipse rx="5" ry="3.6" fill="#ffd02c" stroke="#3a2a00" stroke-width="1.2"/><path d="M-1-3.5v7M2-3v6" stroke="#3a2a00" stroke-width="1.2"/><ellipse cx="-1" cy="-4" rx="3.5" ry="2.2" fill="#fff" opacity=".8" class="a-flap"/></g></g></g>`).join('')}</g>`);
  // mărul + leagănul (atârnă de creanga dreaptă)
- const TX=72,TB=852,TW=387,TH=TW*AR.mar,tx=TX-.31*TW,ty=TB-TH,hy=ty+.5*TH,sw=63/(.87-.144)*TW/450,sx=tx+.66*TW-.144*sw,sh=sw*AR.leagan,need=TB-25-hy-sh*.7;
- const swing=`<g class="a-swing"><svg x="${sx.toFixed(1)}" y="${hy.toFixed(1)}" width="${sw.toFixed(1)}" height="${need.toFixed(1)}" viewBox="0 0 100 ${(100*AR.leagan*.3).toFixed(2)}" preserveAspectRatio="none" overflow="hidden"><image href="${ART}leagan.webp" x="0" y="0" width="100" height="${(100*AR.leagan).toFixed(2)}"/></svg><svg x="${sx.toFixed(1)}" y="${(hy+need).toFixed(1)}" width="${sw.toFixed(1)}" height="${(sh*.7).toFixed(1)}" viewBox="0 ${(100*AR.leagan*.3).toFixed(2)} 100 ${(100*AR.leagan*.7).toFixed(2)}" overflow="hidden"><image href="${ART}leagan.webp" x="0" y="0" width="100" height="${(100*AR.leagan).toFixed(2)}"/></svg></g>`;
- s+=`<g>${shadow(TX,TB-2,66)}<g class="a-sway"><image href="${ART}mar.webp" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${TW}" height="${TH.toFixed(1)}"/>${B('swing',swing)}</g></g>`;
+ const TX=72,TB=852,TW=387,TH=TW*arF('mar'),tx=TX-.31*TW,ty=TB-TH,hy=ty+(WI?.515:.5)*TH,rl=WI?.139:.144,rr=WI?.861:.87,LA=arF('leagan'),sw=63/(rr-rl)*TW/450,sx=tx+.66*TW-rl*sw,sh=sw*LA,need=TB-25-hy-sh*.7;
+ const swing=`<g class="a-swing"><svg x="${sx.toFixed(1)}" y="${hy.toFixed(1)}" width="${sw.toFixed(1)}" height="${need.toFixed(1)}" viewBox="0 0 100 ${(100*LA*.3).toFixed(2)}" preserveAspectRatio="none" overflow="hidden"><image href="${artSrc('leagan')}" x="0" y="0" width="100" height="${(100*LA).toFixed(2)}"/></svg><svg x="${sx.toFixed(1)}" y="${(hy+need).toFixed(1)}" width="${sw.toFixed(1)}" height="${(sh*.7).toFixed(1)}" viewBox="0 ${(100*LA*.3).toFixed(2)} 100 ${(100*LA*.7).toFixed(2)}" overflow="hidden"><image href="${artSrc('leagan')}" x="0" y="0" width="100" height="${(100*LA).toFixed(2)}"/></svg></g>`;
+ s+=`<g>${shadow(TX,TB-2,66)}<g class="a-sway">${WI?im('mar',tx+TW/2,TB,TW):`<image href="${ART}mar.webp" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${TW}" height="${TH.toFixed(1)}"/>`}${B('swing',swing)}</g></g>`;
  s+=B('mailbox',`<g>${shadow(628,848,26)}${im('cutie_postala',628,850,56)}</g>`);
- const fl=(f,x,y,w)=>B('flowers',`<g>${shadow(x,y-2,w*.42,.18)}${im(f,x,y,w)}</g>`);
+ const FW={flori_lavanda:'flori_erica',flori_hortensii:'flori_ilice',flori_margarete:'flori_spanz'};
+ const fl=(f,x,y,w)=>(WI&&(f=FW[f]),B('flowers',`<g>${shadow(x,y-2,w*.42,.18)}${im(f,x,y,w)}</g>`));
  s+=fl('flori_lavanda',668,905,92);
  // banca – separată de foișor, pe iarbă lângă cărare, cu pisica
  s+=B('bench',`<g>${shadow(300,938,84)}${im('banca',300,940,168)}</g>`);
@@ -727,14 +744,16 @@ function sceneArt(){const d=isDone;let s='';
  // bunica (+15%; respiră, clipește; salută când se termină o sarcină)
  const GW=129,g=(f,c='')=>`<g${c}>${im(f,540,1120,GW)}</g>`,cheer=!!justBuilt;
  s+=`<g>${shadow(540,1117,58,.3)}<g class="a-breathe"><g${cheer?' class="a-hideCheer"':''}>${g('bunica')}<g class="a-blink" style="animation-duration:5.2s">${g('bunica_clipit')}</g></g>${cheer?g('bunica_bucurie',' class="a-cheer"'):''}</g></g>`;
- s+=fl('flori_margarete',800,1210,112)+fl('flori_lavanda',912,1232,80);
+ s+=fl('flori_margarete',XM?690:800,XM?1250:1210,112)+(XM?'':fl('flori_lavanda',912,1232,80));
+ // Crăciun: bradul împodobit (decor de sezon, în locul erica din dreapta), cu steaua care sclipește
+ if(XM){const bx=842,by=1250,bw=132,top=by-bw*arF('brad_craciun');s+=`<g>${shadow(bx,by-3,64,.25)}${im('brad_craciun',bx,by,bw)}<circle cx="${bx}" cy="${(top+13).toFixed(1)}" r="24" fill="url(#lglow)" class="a-glow"/></g>`}
  // cățelul (decor)
  s+=`<g>${shadow(430,1222,60)}<g class="a-breathe" style="animation-duration:3.4s">${im('caine',430,1225,130)}<g class="a-blink" style="animation-duration:6.1s">${im('caine_clipit',430,1225,130)}</g></g></g>`;
  s+=B('scarecrow',`<g>${shadow(128,1000,36)}${im('sperietoare',128,1002,134)}</g>`);
  s+=B('beds',`<g>${shadow(150,1103,115,.2)}${im('straturi_legume',150,1107,236)}</g>`);
  s+=B('well',`<g>${shadow(150,1298,82)}${im('fantana',150,1302,172)}</g>`);
- // fluturi
- s+=[[420,930,0],[700,1120,2.5]].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><g class="a-fly" style="animation-delay:-${dl}s"><g class="a-flap2"><path d="M0 0c-8-10-18-6-12 4c-6 4-2 10 4 6zM0 0c8-10 18-6 12 4c6 4 2 10-4 6z" fill="${dl?'#ffd02c':'#ff9ec4'}" stroke="#7a4a22" stroke-width="1"/></g></g></g>`).join('');
+ // fluturi (nu iarna)
+ if(!WI)s+=[[420,930,0],[700,1120,2.5]].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><g class="a-fly" style="animation-delay:-${dl}s"><g class="a-flap2"><path d="M0 0c-8-10-18-6-12 4c-6 4-2 10 4 6zM0 0c8-10 18-6 12 4c6 4 2 10-4 6z" fill="${dl?'#ffd02c':'#ff9ec4'}" stroke="#7a4a22" stroke-width="1"/></g></g></g>`).join('');
  return s}
 /* ---------- zone noi ---------- */
 let justBuilt=null;
@@ -843,8 +862,8 @@ function sparkleAt(id){const el=document.querySelector(`#scene [data-id="${id}"]
 const TICON=`<svg viewBox="0 0 40 40"><path d="M20 3l5 10.5 11.5 1.5-8.4 8 2.1 11.5L20 29l-10.2 5.5 2.1-11.5-8.4-8L15 13z" fill="#ffd02c" stroke="#b37400" stroke-width="2.5"/></svg>`;
 let bt;function say(h){const b=$('bubble');b.innerHTML='<span>'+h+'</span>';b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,5500)}
 function renderHome(){
- const art=useArt(),sc=$('scene');sc.setAttribute('viewBox',art?VB:'0 0 400 600');sc.setAttribute('preserveAspectRatio',art?'xMidYMax meet':'xMidYMid meet');
- $('home').classList.toggle('art',art);$('home').style.background=art?'#1f86f2':homeBg;
+ const art=useArt(),sc=$('scene');if(art)AS=artSet(thKey())||'p';sc.setAttribute('viewBox',art?VB:'0 0 400 600');sc.setAttribute('preserveAspectRatio',art?'xMidYMax meet':'xMidYMid meet');
+ $('home').classList.toggle('art',art);$('home').style.background=art?(AS==='p'?'#1f86f2':'#5ea1fa'):homeBg;if(art){const pr=$('prim'),u=artSrc('prim_plan');if(pr.getAttribute('src')!==u)pr.setAttribute('src',u)}
  sc.innerHTML=AREAS[SV.view].scene();justBuilt=null;$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('lvlBtn').textContent='Nivelul '+SV.lvl;
  const ct=curTasks(),nx=ct.find(t=>!SV.done.includes(t.id));$('tBadge').hidden=!((nx&&SV.stars>=nx.cost)||(!nx&&AREAS[SV.area+1]));$('cBadge').hidden=SV.daily===today();
  const g=giftCount();$('gBadge').hidden=!g;$('gBadge').textContent=g;

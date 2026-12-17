@@ -1,8 +1,8 @@
 // Livada Bunicii – service worker
 // Progresul jocului e în localStorage, NU în cache: schimbarea versiunii de aici nu îl atinge.
-const VER = 'livada-v6';
+const VER = 'livada-v7';
 const CORE = [
-  './', 'index.html', 'css/style.css?v=6', 'js/game.js?v=6',
+  './', 'index.html', 'css/style.css?v=7', 'js/game.js?v=7',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   // grafica Livezii (primăvară) – ~1 MB, ca jocul să meargă și fără internet
   'assets/livada/primavara/fundal.webp',
@@ -36,7 +36,35 @@ const CORE = [
   'assets/livada/primavara/bunica_bucurie.webp',
   'assets/livada/primavara/caine.webp',
   'assets/livada/primavara/caine_clipit.webp',
-  'assets/livada/primavara/prim_plan.webp'
+  'assets/livada/primavara/prim_plan.webp',
+  // grafica Livezii de iarnă și de Crăciun
+  'assets/livada/iarna/banca.webp',
+  'assets/livada/iarna/bunica.webp',
+  'assets/livada/iarna/bunica_bucurie.webp',
+  'assets/livada/iarna/bunica_clipit.webp',
+  'assets/livada/iarna/buruiana_1.webp',
+  'assets/livada/iarna/buruiana_2.webp',
+  'assets/livada/iarna/buruiana_3.webp',
+  'assets/livada/iarna/casa_renovata.webp',
+  'assets/livada/iarna/casa_veche.webp',
+  'assets/livada/iarna/cutie_postala.webp',
+  'assets/livada/iarna/fantana.webp',
+  'assets/livada/iarna/flori_erica.webp',
+  'assets/livada/iarna/flori_ilice.webp',
+  'assets/livada/iarna/flori_spanz.webp',
+  'assets/livada/iarna/foisor.webp',
+  'assets/livada/iarna/fundal.webp',
+  'assets/livada/iarna/gard_nou.webp',
+  'assets/livada/iarna/gard_rupt.webp',
+  'assets/livada/iarna/iaz.webp',
+  'assets/livada/iarna/leagan.webp',
+  'assets/livada/iarna/mar.webp',
+  'assets/livada/iarna/prim_plan.webp',
+  'assets/livada/iarna/sperietoare.webp',
+  'assets/livada/iarna/straturi_legume.webp',
+  'assets/livada/iarna/stup.webp',
+  'assets/livada/craciun/brad_craciun.webp',
+  'assets/livada/craciun/casa_craciun.webp'
 ];
 
 self.addEventListener('install', e => {
