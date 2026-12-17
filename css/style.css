@@ -159,5 +159,73 @@ input.code{width:100%;font:800 24px "Baloo 2",system-ui;text-align:center;text-t
  .bst{width:56px;height:56px}
  .bubble{top:calc(env(safe-area-inset-top) + 58px)}
 }
+/* livada pictată */
+#prim{display:none;position:absolute;left:0;bottom:0;width:100%;pointer-events:none;z-index:1}
+#home.art #prim{display:block}
+#scene .a-drift{animation:adrift 40s ease-in-out infinite alternate}
+@keyframes adrift{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+#scene .a-sway{transform-box:fill-box;transform-origin:20% 100%;animation:asway 5s ease-in-out infinite alternate}
+@keyframes asway{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+#scene .a-swing{transform-box:fill-box;transform-origin:50% 0;animation:aswing 3.2s ease-in-out infinite alternate}
+@keyframes aswing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#scene .a-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:abreathe 3s ease-in-out infinite}
+@keyframes abreathe{50%{transform:scale(1.006,1.014)}}
+#scene .a-blink{opacity:0;animation:ablink 5s infinite}
+@keyframes ablink{0%,93.5%,98.5%,100%{opacity:0}94%,98%{opacity:1}}
+#scene .a-cheer{opacity:0;animation:acheer 3.6s ease forwards}
+@keyframes acheer{0%{opacity:0}6%,88%{opacity:1}100%{opacity:0}}
+#scene .a-hideCheer{animation:ahide 3.6s ease forwards}
+@keyframes ahide{0%{opacity:1}6%,88%{opacity:0}100%{opacity:1}}
+#scene .a-swim{transform-box:fill-box;transform-origin:50% 50%;animation:aswim 14s ease-in-out infinite}
+@keyframes aswim{0%{transform:translateX(0)}46%{transform:translateX(-46px)}50%{transform:translateX(-46px) scaleX(-1)}96%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0)}}
+#scene .a-bob{transform-box:fill-box;animation:abob 2.2s ease-in-out infinite alternate}
+@keyframes abob{to{transform:translateY(2.5px) rotate(2deg)}}
+#scene .a-twinkle path{transform-box:fill-box;transform-origin:center;opacity:0;animation:atw 2.1s ease-in-out infinite}
+@keyframes atw{50%{opacity:.95;transform:scale(1.2)}}
+#scene .a-orbit{transform-origin:0 0;animation:aorbit 3s linear infinite}
+@keyframes aorbit{to{transform:rotate(360deg)}}
+#scene .a-flap{transform-box:fill-box;transform-origin:50% 100%;animation:aflap .12s linear infinite alternate}
+@keyframes aflap{to{transform:scaleY(.3)}}
+#scene .a-glow{animation:aglow 1.8s ease-in-out infinite alternate}
+@keyframes aglow{from{opacity:.45}to{opacity:1}}
+#scene .a-lsw{transform-box:fill-box;transform-origin:50% 0;animation:alsw 2.6s ease-in-out infinite alternate}
+@keyframes alsw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#scene .a-fly{animation:afly 11s ease-in-out infinite}
+@keyframes afly{25%{transform:translate(60px,-40px)}50%{transform:translate(20px,-80px)}75%{transform:translate(-50px,-30px)}}
+#scene .a-flap2{transform-box:fill-box;transform-origin:50% 50%;animation:aflap2 .18s linear infinite alternate}
+@keyframes aflap2{to{transform:scaleX(.25)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}#toast.go{opacity:1}}
 .pop.dark{background:linear-gradient(#4a4f63,#23263a);border-color:#0c0e18;box-shadow:inset 0 3px 0 #8a90a8,0 9px 0 #0c0e18,0 20px 30px #0006}
+/* ===== interfață cozy (doar ecranul livezii pictate) ===== */
+/* identitatea vizuală: crem, lemn, auriu, verde natural – pe toate temele */
+#home.uiA .pill{height:40px;padding:0 16px 0 38px;border-radius:20px;background:linear-gradient(#fffaf0,#f3e3c0);border:3px solid #9a6a36;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #e2cc9c,0 4px 0 #6e4520,0 6px 10px #0003;color:#5a3414;text-shadow:0 1px 0 #fff}
+#home.uiA .pill svg{left:-18px;width:46px;height:46px;padding:4px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6d0,#f2c14e 70%,#d79a2a);border:3px solid #9a6a36;box-shadow:0 3px 0 #6e4520}
+#home.uiA .bubble{text-align:left;min-height:66px;display:flex;flex-direction:column;justify-content:center;padding:6px 16px 6px 64px;max-width:min(340px,90vw);font-size:16px;line-height:1.2;color:#5a3414;background:linear-gradient(#fffbf2,#f6e7c6);border:3px solid #c99a5b;border-radius:22px;box-shadow:inset 0 2px 0 #fff,0 4px 0 #9a6a36,0 8px 16px #0003}
+#home.uiA .bubble::before{content:"";position:absolute;left:9px;top:50%;margin-top:-24px;width:42px;height:42px;border-radius:50%;border:3px solid #d9a84a;background:#cfe8b0 url(../assets/livada/primavara/bunica.webp) no-repeat 50% 6%/88px auto;box-shadow:0 2px 0 #9a6a36}
+#home.uiA .bubble b{color:#3f7a1e}
+#home.uiA .sq{background:linear-gradient(#fffaf0,#efdcb2);border:3px solid #9a6a36;border-radius:20px;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #dcc28c,0 5px 0 #6e4520,0 8px 12px #0004}
+#home.uiA .sq span{bottom:-13px;padding:0 9px;border-radius:9px;background:linear-gradient(#a36f3c,#7c4f26);border:2px solid #f2c14e;font-size:13px;line-height:20px;text-shadow:0 1px 0 #3a1e08;color:#fff7e0}
+#home.uiA .badge{background:linear-gradient(#ff7a5a,#d9382a);border-color:#fff3d0;box-shadow:0 2px 0 #8a140c}
+#home.uiA #lvlBtn{background:linear-gradient(#a8d86a,#6fae3a 55%,#4f8f2a);border:3px solid #f3cf6a;border-radius:26px;box-shadow:inset 0 3px 0 #d6f0a8,inset 0 -4px 0 #3f7a1e,0 5px 0 #6e4520,0 9px 16px #0004;color:#fffbea;--oc:#2f5a17}
+#home.uiA #lvlBtn::before{content:"";flex:none;width:30px;height:30px;margin-right:6px;border-radius:50%;background:#fffbea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M15 11.5v17a1.5 1.5 0 0 0 2.3 1.3l13-8.5a1.5 1.5 0 0 0 0-2.6l-13-8.5A1.5 1.5 0 0 0 15 11.5z' fill='%234f8f2a'/%3E%3C/svg%3E") no-repeat center/contain;box-shadow:inset 0 -2px 0 #d6e8b0,0 2px 0 #2f5a17}
+#home.uiA .lside{top:calc(env(safe-area-inset-top) + 160px)}
+#home .bubble>span{display:block}
+@media (max-width:400px){
+ #home.uiA .hud{gap:6px;left:4px;right:4px;flex-wrap:nowrap}
+ #home.uiA .pill{height:36px;padding:0 10px 0 30px;margin-left:16px;font-size:18px}
+ #home.uiA .pill svg{left:-16px;width:40px;height:40px}
+ #home.uiA .pill span[style]{font-size:26px!important}
+ #home.uiA .hbot .side{gap:8px}
+ #home.uiA .hbot .sq{width:62px;height:62px}
+ #home.uiA .hbot .sq svg{width:38px;height:38px}
+ #home.uiA .sq span{font-size:12px;padding:0 6px}
+ #home.uiA #lvlBtn{min-width:0;flex:1;font-size:23px;padding:4px 14px}
+ #home.uiA #lvlBtn::before{width:26px;height:26px}
+}
+@media (max-width:340px){#home.uiA .pill{font-size:16px;padding:0 8px 0 28px}#home.uiA #lvlBtn{font-size:20px}#home.uiA .sq span{font-size:11px}}
+@media (min-aspect-ratio:4/5){#home.art #prim{display:none}}
+@media (orientation:landscape) and (max-height:620px){
+ #home.uiA .lside{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 10px);flex-direction:row;gap:12px}
+ #home.uiA .lside .sq{width:54px;height:54px}#home.uiA .lside .sq svg{width:32px;height:32px}
+ #home.uiA .hud{left:150px;right:10px}
+}

@@ -487,9 +487,10 @@ const TH={
  vara:{name:'Vară',sky:['#6cc4ff','#d4f0ff'],hill:['#5fb43c','#6fc448'],lawn:['#86d64e','#4ea52c'],path:'#e8cf98',stone:'#d4b47a',crown:['#3fa82a','#5cc63a'],fruit:'#ec2a2a',fx:null,game:['#9b6a3c','#5a361b'],tile:['#f6e8c6','#ecd9ae'],frame:['#6b3a16','#a8662c'],col:'#3cc020',hi:'E vară! Merele s-au copt.'},
  toamna:{name:'Toamnă',sky:['#ffb47a','#ffe6c6'],hill:['#c98a3a','#d9a04a'],lawn:['#bcc45c','#8a9a3a'],path:'#dcbc8c',stone:'#c29a6a',crown:['#e0702a','#f0a030'],fruit:'#b81c24',fx:'leaf',game:['#a8703c','#55301a'],tile:['#fcf0da','#f1ddba'],frame:['#6b3a16','#b0682a'],col:'#e0702a',hi:'Toamna a adus frunze aurii și mere coapte.'}};
 let THM=TH.vara;
+let homeBg='';
 function applyTheme(){THM=TH[SV.theme&&SV.theme!=='auto'?SV.theme:autoTheme()]||TH.vara;const T=THM;
  document.body.classList.toggle('snow',!!T.snow);
- $('home').style.background=`linear-gradient(${T.sky[0]},${T.sky[1]} 34%,${T.lawn[0]} 34%,${T.lawn[1]})`;
+ homeBg=`linear-gradient(${T.sky[0]},${T.sky[1]} 34%,${T.lawn[0]} 34%,${T.lawn[1]})`;$('home').style.background=homeBg;
  $('game').style.background=`radial-gradient(circle at 50% 40%,${T.game[0]},${T.game[1]} 75%)`;fxP=[]}
 /* particule care cad */
 const fxc=$('fx'),fg=fxc.getContext('2d');let fxP=[],fxS=[],fxOn=0;
@@ -621,7 +622,7 @@ const TASKS=[
  {id:'lights',name:'Agață lampioane',cost:2,say:'Seara, livada strălucește.'},
  {id:'scarecrow',name:'Fă o sperietoare',cost:2,say:'Gata cu ciorile pe la straturi!'},
  {id:'gazebo',name:'Construiește foișorul',cost:3,say:'Foișorul e gata! Livada mea e iar frumoasă!'}];
-function scene(){const d=id=>SV.done.includes(id),T=THM,W=!!T.snow;
+function scene(){if(useArt())return sceneArt();const d=id=>SV.done.includes(id),T=THM,W=!!T.snow;
  const pick=(x,y)=>`<rect x="${x}" y="${y}" width="9" height="34" fill="#fff8ea" stroke="#b08a5a" stroke-width="1.5"/><path d="M${x} ${y}l4.5-6 4.5 6z" fill="#fff8ea" stroke="#b08a5a" stroke-width="1.5"/>`;
  let fence='';for(let x=8;x<124;x+=14)fence+=pick(x,262);for(let x=278;x<392;x+=14)fence+=pick(x,262);
  let weeds='';for(let i=0;i<22;i++){const x=20+(i*67)%360,y=300+(i*89)%270;weeds+=`<path d="M${x} ${y}q-6-14-12-18M${x} ${y}q0-16 4-22M${x} ${y}q6-12 14-14" stroke="${i%2?'#3d6a18':'#5a5a1e'}" stroke-width="4" fill="none" stroke-linecap="round"/>`}
@@ -671,6 +672,70 @@ function scene(){const d=id=>SV.done.includes(id),T=THM,W=!!T.snow;
  ${d('weeds')?'':`<g>${weeds}<g fill="#6a5a2a" opacity=".6"><ellipse cx="330" cy="430" rx="40" ry="16"/><ellipse cx="80" cy="470" rx="44" ry="18"/></g></g>`}
  ${granny(236,410,T,W)}`;
 }
+/* ---------- livada: grafică pictată (primăvară) ---------- */
+const ART='assets/livada/primavara/',ART_TH=['primavara','martisor','paste'];
+const AR={nori:.1677,buruiana_1:.7826,buruiana_2:.7899,buruiana_3:.7536,fantana:1.208,banca:.52,flori_hortensii:.9074,flori_lavanda:.8667,flori_margarete:.6852,cutie_postala:2.3636,straturi_legume:.5481,iaz:.4882,rata:.7429,stup:1.2391,felinar:1.4,sperietoare:1.2406,foisor:.8519,casa_renovata:.7056,casa_veche:.7056,gard_nou:.3343,gard_rupt:.3343,bunica:1.9615,caine:.7029,pisica:1.5435,mar:.9171,leagan:1.3333};
+const ART_FILES=['fundal','nori','buruiana_1','buruiana_2','buruiana_3','gard_rupt','gard_nou','casa_veche','casa_renovata','fantana','banca','flori_hortensii','flori_lavanda','flori_margarete','cutie_postala','mar','leagan','straturi_legume','iaz','rata','stup','pisica','pisica_clipit','felinar','sperietoare','foisor','bunica','bunica_clipit','bunica_bucurie','caine','caine_clipit','prim_plan'];
+let artOK=null;
+(function(){let left=ART_FILES.length,bad=false;for(const f of ART_FILES){const i=new Image();i.onload=i.onerror=e=>{if(e.type==='error')bad=true;if(--left)return;artOK=!bad;if(artOK&&!$('home').hidden&&useArt())renderHome()};i.src=ART+f+'.webp'}})();
+const thKey=()=>{const k=SV.theme&&SV.theme!=='auto'?SV.theme:autoTheme();return TH[k]?k:'vara'};
+const useArt=()=>artOK===true&&SV.view===0&&ART_TH.includes(thKey());
+// imagine ancorată la mijlocul bazei (x,y = punctul de sprijin; w = lățimea în scenă)
+const im=(f,x,y,w,ar,extra='')=>{const h=w*(ar||AR[f]);return`<image href="${ART}${f}.webp" x="${(x-w/2).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}"${extra}/>`};
+const shadow=(x,y,rx,o=.28)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${(rx*.22).toFixed(1)}" fill="#2a3a10" opacity="${o}" filter="url(#soft)"/>`;
+const VB='32 0 920 1536';
+function sceneArt(){const d=isDone;let s='';
+ const skyStops=['#599df7','#4899f9','#3a93f8','#3292f8','#2e90fa','#2b8ff8','#268df7','#258df9','#258cf7','#268bf6','#218af8','#218af8','#1d8bf9','#1887f7','#1889f9','#1889fa','#1486f6'];
+ s+=`<defs><filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient><linearGradient id="skyx" spreadMethod="reflect" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="0">${skyStops.map((c,i)=>`<stop offset="${(i/(skyStops.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="skyy" gradientUnits="userSpaceOnUse" x1="0" y1="-700" x2="0" y2="0"><stop offset="0" stop-color="#0b62d6" stop-opacity=".55"/><stop offset="1" stop-color="#0b62d6" stop-opacity="0"/></linearGradient></defs>`;
+ // cerul continuă natural deasupra imaginii (aceleași culori ca primul rând al fundalului)
+ s+=`<rect x="-1024" y="-2400" width="3072" height="2402" fill="url(#skyx)"/><rect x="-1024" y="-2400" width="3072" height="2402" fill="url(#skyy)"/>`;
+ // ecrane late (tabletă / orizontal): marginile fundalului prelungite și estompate
+ s+=`<filter id="edgeblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="18"/></filter><g filter="url(#edgeblur)"><svg x="-1200" y="0" width="1212" height="1536" viewBox="0 0 30 1536" preserveAspectRatio="none"><image href="${ART}fundal.webp" width="1024" height="1536"/></svg><svg x="1012" y="0" width="1212" height="1536" viewBox="994 0 30 1536" preserveAspectRatio="none"><image href="${ART}fundal.webp" width="1024" height="1536"/></svg></g>`;
+ s+=`<image href="${ART}fundal.webp" x="0" y="0" width="1024" height="1536"/>`;
+ {const W=900,H=W*AR.nori,X=42,Y=140,cuts=[0,.201,.34,.657,.862,1],dy=[-34,22,-12,30,-46];
+  s+=cuts.slice(0,-1).map((a,i)=>{const b=cuts[i+1],w=(b-a)*W;return`<g class="a-drift" style="animation-duration:${36+i*5}s;animation-delay:-${i*7}s"><svg x="${(X+a*W).toFixed(1)}" y="${Y+dy[i]}" width="${w.toFixed(1)}" height="${H.toFixed(1)}" viewBox="${(a*W).toFixed(1)} 0 ${w.toFixed(1)} ${H.toFixed(1)}" overflow="hidden"><image href="${ART}nori.webp" width="${W}" height="${H.toFixed(1)}"/></svg></g>`}).join('')}
+ // sol: buruieni (înainte de T1)
+ if(!d('weeds'))s+=`<g>${[[600,722,70,2],[400,738,72,0],[930,802,80,2],[90,806,82,1],[330,862,95,0],[700,878,86,1],[160,985,100,2],[880,992,95,0],[250,1105,92,1],[790,1092,100,2],[120,1262,95,0],[900,1252,90,1]].map(([x,y,w,v])=>im('buruiana_'+(v+1),x,y,w)).join('')}</g>`;
+ // gardul din spate (stânga + dreapta)
+ const fence=d('fence')?'gard_nou':'gard_rupt';s+=`<g data-id="fence"${justBuilt==='fence'?' class="new"':''}>${im(fence,165,712,270)}${im(fence,872,712,270)}</g>`;
+ // căsuța
+ const P=d('paint');s+=`<g id="house"${justBuilt==='paint'?' class="new"':''}>${shadow(512,772,240,.25)}${im(P?'casa_renovata':'casa_veche',512,775,470)}${P?`<g transform="translate(624 452) scale(2.4)">${smoke(0,0)}</g>`:''}</g>`;
+ // lampioane: ghirlandă deasupra ușii, sub streașină
+ if(d('lights')){const ax=322,ay=572,bx=702,by=572,cy=600,n=9;let L=`<path d="M${ax} ${ay}Q${(ax+bx)/2} ${cy} ${bx} ${by}" fill="none" stroke="#5a3a1a" stroke-width="2"/>`;
+  for(let i=1;i<=n;i++){const t=i/(n+1),x=(1-t)*(1-t)*ax+2*t*(1-t)*(ax+bx)/2+t*t*bx,y=(1-t)*(1-t)*ay+2*t*(1-t)*cy+t*t*by;
+   L+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cy="18" r="20" fill="url(#lglow)" class="a-glow" style="animation-delay:-${(i*.37).toFixed(2)}s"/><g class="a-lsw" style="animation-delay:-${(i*.5).toFixed(1)}s">${im('felinar',0,34,22)}</g></g>`}
+  s+=B('lights',`<g>${L}</g>`)}
+ // foișorul (spate dreapta)
+ s+=B('gazebo',`<g>${shadow(818,878,140,.22)}${im('foisor',818,880,272)}</g>`);
+ s+=B('hive',`<g>${shadow(908,953,34)}${im('stup',908,955,72)}${[0,1,2].map(i=>`<g transform="translate(908 898)"><g class="a-orbit" style="animation-duration:${3+i}s;animation-delay:-${i}s"><g transform="translate(${26+i*8} 0)"><ellipse rx="5" ry="3.6" fill="#ffd02c" stroke="#3a2a00" stroke-width="1.2"/><path d="M-1-3.5v7M2-3v6" stroke="#3a2a00" stroke-width="1.2"/><ellipse cx="-1" cy="-4" rx="3.5" ry="2.2" fill="#fff" opacity=".8" class="a-flap"/></g></g></g>`).join('')}</g>`);
+ // mărul + leagănul (atârnă de creanga dreaptă)
+ const TX=72,TB=852,TW=387,TH=TW*AR.mar,tx=TX-.31*TW,ty=TB-TH,hy=ty+.5*TH,sw=63/(.87-.144)*TW/450,sx=tx+.66*TW-.144*sw,sh=sw*AR.leagan,need=TB-25-hy-sh*.7;
+ const swing=`<g class="a-swing"><svg x="${sx.toFixed(1)}" y="${hy.toFixed(1)}" width="${sw.toFixed(1)}" height="${need.toFixed(1)}" viewBox="0 0 100 ${(100*AR.leagan*.3).toFixed(2)}" preserveAspectRatio="none" overflow="hidden"><image href="${ART}leagan.webp" x="0" y="0" width="100" height="${(100*AR.leagan).toFixed(2)}"/></svg><svg x="${sx.toFixed(1)}" y="${(hy+need).toFixed(1)}" width="${sw.toFixed(1)}" height="${(sh*.7).toFixed(1)}" viewBox="0 ${(100*AR.leagan*.3).toFixed(2)} 100 ${(100*AR.leagan*.7).toFixed(2)}" overflow="hidden"><image href="${ART}leagan.webp" x="0" y="0" width="100" height="${(100*AR.leagan).toFixed(2)}"/></svg></g>`;
+ s+=`<g>${shadow(TX,TB-2,66)}<g class="a-sway"><image href="${ART}mar.webp" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${TW}" height="${TH.toFixed(1)}"/>${B('swing',swing)}</g></g>`;
+ s+=B('mailbox',`<g>${shadow(628,848,26)}${im('cutie_postala',628,850,56)}</g>`);
+ const fl=(f,x,y,w)=>B('flowers',`<g>${shadow(x,y-2,w*.42,.18)}${im(f,x,y,w)}</g>`);
+ s+=fl('flori_lavanda',668,905,92);
+ // banca – separată de foișor, pe iarbă lângă cărare, cu pisica
+ s+=B('bench',`<g>${shadow(300,938,84)}${im('banca',300,940,168)}</g>`);
+ const cat=(x,y)=>`<g>${shadow(x,y-2,30)}<g class="a-breathe">${im('pisica',x,y,62)}<g class="a-blink" style="animation-duration:4.3s">${im('pisica_clipit',x,y,62)}</g></g></g>`;
+ s+=B('cat',d('bench')?cat(268,900):cat(700,1180));
+ s+=fl('flori_hortensii',405,995,112);
+ 
+ // iazul – mai mare, în fața foișorului, vizibil integral
+ s+=B('pond',`<g>${shadow(800,1106,150,.2)}${im('iaz',800,1110,300)}${[[770,1052,0],[838,1074,1.8]].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><g class="a-swim" style="animation-delay:-${dl}s"><g class="a-bob">${im('rata',0,0,48)}</g></g></g>`).join('')}<g class="a-twinkle">${[[730,1034],[815,1024],[880,1064]].map(([x,y],i)=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" style="animation-delay:${i*.7}s"/>`).join('')}</g></g>`);
+ 
+ // bunica (+15%; respiră, clipește; salută când se termină o sarcină)
+ const GW=129,g=(f,c='')=>`<g${c}>${im(f,540,1120,GW)}</g>`,cheer=!!justBuilt;
+ s+=`<g>${shadow(540,1117,58,.3)}<g class="a-breathe"><g${cheer?' class="a-hideCheer"':''}>${g('bunica')}<g class="a-blink" style="animation-duration:5.2s">${g('bunica_clipit')}</g></g>${cheer?g('bunica_bucurie',' class="a-cheer"'):''}</g></g>`;
+ s+=fl('flori_margarete',800,1210,112)+fl('flori_lavanda',912,1232,80);
+ // cățelul (decor)
+ s+=`<g>${shadow(430,1222,60)}<g class="a-breathe" style="animation-duration:3.4s">${im('caine',430,1225,130)}<g class="a-blink" style="animation-duration:6.1s">${im('caine_clipit',430,1225,130)}</g></g></g>`;
+ s+=B('scarecrow',`<g>${shadow(128,1000,36)}${im('sperietoare',128,1002,134)}</g>`);
+ s+=B('beds',`<g>${shadow(150,1103,115,.2)}${im('straturi_legume',150,1107,236)}</g>`);
+ s+=B('well',`<g>${shadow(150,1298,82)}${im('fantana',150,1302,172)}</g>`);
+ // fluturi
+ s+=[[420,930,0],[700,1120,2.5]].map(([x,y,dl])=>`<g transform="translate(${x} ${y})"><g class="a-fly" style="animation-delay:-${dl}s"><g class="a-flap2"><path d="M0 0c-8-10-18-6-12 4c-6 4-2 10 4 6zM0 0c8-10 18-6 12 4c6 4 2 10-4 6z" fill="${dl?'#ffd02c':'#ff9ec4'}" stroke="#7a4a22" stroke-width="1"/></g></g></g>`).join('');
+ return s}
 /* ---------- zone noi ---------- */
 let justBuilt=null;
 const isDone=id=>SV.done.includes(id);
@@ -776,9 +841,11 @@ function sparkleAt(id){const el=document.querySelector(`#scene [data-id="${id}"]
  for(let i=0;i<40;i++){const a=Math.random()*7,v=60+Math.random()*160;fxS.push({x:r.left+r.width/2+(Math.random()-.5)*r.width*.6,y:r.top+r.height/2+(Math.random()-.5)*r.height*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:.9+Math.random()*.6,c:['#ffe14a','#fff','#ffb020','#ff8ab8'][i%4]})}}
 
 const TICON=`<svg viewBox="0 0 40 40"><path d="M20 3l5 10.5 11.5 1.5-8.4 8 2.1 11.5L20 29l-10.2 5.5 2.1-11.5-8.4-8L15 13z" fill="#ffd02c" stroke="#b37400" stroke-width="2.5"/></svg>`;
-let bt;function say(h){const b=$('bubble');b.innerHTML=h;b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,5500)}
+let bt;function say(h){const b=$('bubble');b.innerHTML='<span>'+h+'</span>';b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,5500)}
 function renderHome(){
- $('scene').innerHTML=AREAS[SV.view].scene();justBuilt=null;$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('lvlBtn').textContent='Nivelul '+SV.lvl;
+ const art=useArt(),sc=$('scene');sc.setAttribute('viewBox',art?VB:'0 0 400 600');sc.setAttribute('preserveAspectRatio',art?'xMidYMax meet':'xMidYMid meet');
+ $('home').classList.toggle('art',art);$('home').style.background=art?'#1f86f2':homeBg;
+ sc.innerHTML=AREAS[SV.view].scene();justBuilt=null;$('hStars').textContent=SV.stars;$('hCoins').textContent=SV.coins;$('lvlBtn').textContent='Nivelul '+SV.lvl;
  const ct=curTasks(),nx=ct.find(t=>!SV.done.includes(t.id));$('tBadge').hidden=!((nx&&SV.stars>=nx.cost)||(!nx&&AREAS[SV.area+1]));$('cBadge').hidden=SV.daily===today();
  const g=giftCount();$('gBadge').hidden=!g;$('gBadge').textContent=g;
 }

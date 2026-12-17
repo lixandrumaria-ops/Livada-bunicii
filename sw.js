@@ -1,9 +1,42 @@
 // Livada Bunicii – service worker
 // Progresul jocului e în localStorage, NU în cache: schimbarea versiunii de aici nu îl atinge.
-const VER = 'livada-v3';
+const VER = 'livada-v5';
 const CORE = [
-  './', 'index.html', 'css/style.css?v=3', 'js/game.js?v=3',
-  'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'
+  './', 'index.html', 'css/style.css?v=5', 'js/game.js?v=5',
+  'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+  // grafica Livezii (primăvară) – ~1 MB, ca jocul să meargă și fără internet
+  'assets/livada/primavara/fundal.webp',
+  'assets/livada/primavara/nori.webp',
+  'assets/livada/primavara/buruiana_1.webp',
+  'assets/livada/primavara/buruiana_2.webp',
+  'assets/livada/primavara/buruiana_3.webp',
+  'assets/livada/primavara/gard_rupt.webp',
+  'assets/livada/primavara/gard_nou.webp',
+  'assets/livada/primavara/casa_veche.webp',
+  'assets/livada/primavara/casa_renovata.webp',
+  'assets/livada/primavara/fantana.webp',
+  'assets/livada/primavara/banca.webp',
+  'assets/livada/primavara/flori_hortensii.webp',
+  'assets/livada/primavara/flori_lavanda.webp',
+  'assets/livada/primavara/flori_margarete.webp',
+  'assets/livada/primavara/cutie_postala.webp',
+  'assets/livada/primavara/mar.webp',
+  'assets/livada/primavara/leagan.webp',
+  'assets/livada/primavara/straturi_legume.webp',
+  'assets/livada/primavara/iaz.webp',
+  'assets/livada/primavara/rata.webp',
+  'assets/livada/primavara/stup.webp',
+  'assets/livada/primavara/pisica.webp',
+  'assets/livada/primavara/pisica_clipit.webp',
+  'assets/livada/primavara/felinar.webp',
+  'assets/livada/primavara/sperietoare.webp',
+  'assets/livada/primavara/foisor.webp',
+  'assets/livada/primavara/bunica.webp',
+  'assets/livada/primavara/bunica_clipit.webp',
+  'assets/livada/primavara/bunica_bucurie.webp',
+  'assets/livada/primavara/caine.webp',
+  'assets/livada/primavara/caine_clipit.webp',
+  'assets/livada/primavara/prim_plan.webp'
 ];
 
 self.addEventListener('install', e => {
